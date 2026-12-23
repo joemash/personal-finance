@@ -32,8 +32,8 @@ public class Account {
     }
 
     private static void requireNonEmpty(String fieldName, String fieldValue){
-         if (fieldValue.isBlank() || fieldValue.isEmpty()){
-            throw new IllegalArgumentException("%s Value cannot be blank or empty".formatted(fieldName));
+         if (fieldValue.isBlank()){
+            throw new IllegalArgumentException("%s Value cannot be empty".formatted(fieldName));
         }
     }
 
@@ -73,24 +73,42 @@ public class Account {
         }
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+
+        if (!(o instanceof Account other)) {
+            return false;
+        }
+
+        return id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
     public BigDecimal getBalance(){
         return this.balance;
     }
 
-    public String getId() {
-        return id;
+    public AccountStatus getStatus(){
+        return this.status;
     }
 
-    public String getName() {
-        return name;
+    public String getId(){
+        return this.id;
     }
 
-    public AccountType getType() {
-        return type;
+    public String getName(){
+        return  this.name;
     }
 
-    public AccountStatus getStatus() {
-        return status;
+    public AccountType getType(){
+        return this.type;
     }
 
     @Override

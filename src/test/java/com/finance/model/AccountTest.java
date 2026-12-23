@@ -1,6 +1,8 @@
 package com.finance.model;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -87,12 +89,14 @@ public class AccountTest {
             expectedException,
             () -> account.deposit(amount)
         );
+        assertMoneyEquals(new BigDecimal("5000"), account.getBalance());
     }
 
     @ParameterizedTest
     @MethodSource("invalidTransactionAmounts")
     void testWithdrawalInvalidAmountThrows(BigDecimal amount, Class<? extends RuntimeException> expectedException){
         assertThrows(expectedException, () -> account.withdraw(amount));
+        assertMoneyEquals(new BigDecimal("5000"), account.getBalance());
     }
 
     static Stream<Arguments> invalidTransactionAmounts() {
@@ -166,4 +170,89 @@ public class AccountTest {
         );
     }
 
+    @Test
+    @DisplayName("Accounts with the same ID are equal")
+    void testAccountWithTheSameIDAreEqual(){
+       Account account = new Account("10003", "Macharia", AccountType.SAVINGS, new BigDecimal("500"));
+       Account account2 = new Account("10003", "Macharia", AccountType.CASH, new BigDecimal("500"));
+
+       assertEquals(account, account2);
+
+    }
+
+    @Test
+    @DisplayName("Accounts with same ID but different balances are equal")
+    void testAccountWithSameIDButDifferentBalancesAreEqual(){
+        Account account = new Account("10003", "Macharia", AccountType.SAVINGS, new BigDecimal("500"));
+        Account account2 = new Account("10003", "Macharia", AccountType.CASH, new BigDecimal("34500"));
+        assertEquals(account, account2);
+    }
+
+    @Test
+    @DisplayName("Accounts with different IDs are not equal")
+    void testAccountsWithDifferentIdsAreNotEqual() {
+        Account account1 = new Account(
+                "9089", "Mwas", AccountType.MOBILE_MONEY,
+                new BigDecimal("5000")
+        );
+
+        Account account2 = new Account(
+                "1000", "Mwas", AccountType.MOBILE_MONEY,
+                new BigDecimal("5000")
+        );
+
+        assertNotEquals(account1, account2);
+    }
+
+    @Test
+    @DisplayName("Account is not equal to null")
+    void testAccountIsNotEqualToNull() {
+        assertNotEquals(account, null);
+    }
+
+    @Test
+    @DisplayName("Accounts with the same ID have the same hash code")
+    void testAccountsWithSameIdHaveSameHashCode() {
+        Account account1 = new Account(
+                "9089", "Mwas", AccountType.MOBILE_MONEY,
+                new BigDecimal("5000")
+        );
+
+        Account account2 = new Account(
+                "9089", "Mwas", AccountType.MOBILE_MONEY,
+                new BigDecimal("10000")
+        );
+
+        assertEquals(account1.hashCode(), account2.hashCode());
+    }
+
+    @Test
+    @DisplayName("Account hash code remains unchanged after a deposit")
+    void testHashCodeRemainsUnchangedAfterDeposit() {
+        // Arrange
+        int initialHashCode = account.hashCode();
+
+        // Act
+        account.deposit(new BigDecimal("1000"));
+
+        // Assert
+        assertEquals(initialHashCode, account.hashCode());
+    }
+
+    @Test
+    @DisplayName("Account remains in HashSet after a deposit")
+    void testAccountRemainsInHashSetAfterDeposit() {
+        // Arrange
+        Set<Account> accounts = new HashSet<>();
+        accounts.add(account);
+
+        // Verify initial state
+        assertTrue(accounts.contains(account));
+
+        // Act
+        account.deposit(new BigDecimal("1000"));
+
+        // Assert
+        assertTrue(accounts.contains(account));
+    }
 }
