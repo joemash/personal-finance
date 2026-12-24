@@ -21,6 +21,7 @@ public class InMemoryAccountRepository implements AccountRepository{
 
     @Override
     public Optional<Account> findById(String id){
+        Objects.requireNonNull(id, "The account ID cannot be null");
         return Optional.ofNullable(accounts.get(id));
     }
 
@@ -31,6 +32,7 @@ public class InMemoryAccountRepository implements AccountRepository{
 
     @Override
     public boolean existsById(String id){
+        Objects.requireNonNull(id, "The account ID cannot be null");
         return accounts.containsKey(id);
     }
 } 

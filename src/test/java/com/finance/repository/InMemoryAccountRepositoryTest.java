@@ -19,7 +19,14 @@ import com.finance.model.Account;
  * InMemoryAccountRepositoryTest
  */
 public class InMemoryAccountRepositoryTest {
-    
+    /*
+    Benefit of using an interface vs class for the test field
+    Gain: the test can only use what the contract promises, so it can't 
+    depend on implementation details. 
+    the same tests could check CsvAccountRepository by changing a single line
+     in setup(). Tests that check a contract like this are called contract tests.
+    Cost: you can't test methods that exist only on the implementation class.
+     */
     private AccountRepository repository;    
 
     @BeforeEach
@@ -100,6 +107,16 @@ public class InMemoryAccountRepositoryTest {
     @Test
     void savingNullThrows() {
        assertThrows(NullPointerException.class, () -> repository.save(null));
+    }
+
+    @Test
+    void existsByIdNullThrows() {
+       assertThrows(NullPointerException.class, () -> repository.existsById(null));
+    }
+
+    @Test
+    void findByIdNullThrows() {
+       assertThrows(NullPointerException.class, () -> repository.findById(null));
     }
 
     @Test
