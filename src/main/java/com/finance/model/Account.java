@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import com.finance.enums.AccountStatus;
 import com.finance.enums.AccountType;
+import com.finance.exception.InsufficientFundsException;
 
 
 public class Account {
@@ -51,7 +52,7 @@ public class Account {
         ensureActive();
         ensureGreaterThanZero(amount);
         if(amount.compareTo(balance) > 0){
-            throw new IllegalArgumentException("Amount cannot exceed balance");
+            throw new InsufficientFundsException(getId());
         }
         this.balance = this.balance.subtract(amount);
     }

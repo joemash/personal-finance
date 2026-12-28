@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.finance.enums.AccountStatus;
 import com.finance.enums.AccountType;
+import com.finance.exception.InsufficientFundsException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -117,9 +118,9 @@ public class AccountTest {
         assertMoneyEquals(initialBalance, account.getBalance());
 
         //Act and Assert
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> account.withdraw(new BigDecimal("90000")));
+        InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> account.withdraw(new BigDecimal("90000")));
 
-        assertEquals("Amount cannot exceed balance", exception.getMessage());
+        assertEquals("The account with ID %s has insufficient funds".formatted(account.getId()), exception.getMessage());
 
         // Assert Balance Remains the same
         assertMoneyEquals(initialBalance, account.getBalance());
