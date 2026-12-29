@@ -221,4 +221,32 @@ class TransactionServiceTest {
         assertTrue(transactionRepository.findAll().isEmpty());
     }
 
+    @Test
+    void getHistoryThrowsExceptionForUnknownAccount() {
+        assertThrows(
+                AccountNotFoundException.class,
+                () -> service.getHistory("ACC-999")
+        );
+    }
+
+    @Test
+    void depositIntoClosedAccountDoesNotChangeBalanceOrRecordTransaction() {
+        source.close();
+
+        BigDecimal originalBalance = source.getBalance();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> service.deposit(
+                        source.getId(),
+                        new BigDecimal("500"),
+                        "Salary"
+                )
+        );
+
+        assertEquals(originalBalance, source.getBalance());
+        assertTrue(transactionRepository.findAll().isEmpty());
+    }
+
+
 }
