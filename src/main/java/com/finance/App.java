@@ -1,11 +1,17 @@
 package com.finance;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Scanner;
 
 import com.finance.cli.ConsoleMenu;
 import com.finance.repository.AccountRepository;
 import com.finance.repository.InMemoryAccountRepository;
+import com.finance.repository.InMemoryTransactionRepository;
+import com.finance.repository.TransactionRepository;
 import com.finance.service.AccountService;
+import com.finance.service.TransactionService;
 import com.finance.util.IdGenerator;
 import com.finance.util.SequentialIdGenerator;
 
@@ -25,14 +31,17 @@ public class App {
     public static void main(String[] args) {
 
         AccountRepository accountRepository = new  InMemoryAccountRepository();
+        TransactionRepository transactionRepository = new InMemoryTransactionRepository();
+        IdGenerator accountIdGenerator = new SequentialIdGenerator("ACC");
+        IdGenerator transactionIdGenerator =
+        new SequentialIdGenerator("TXN");
 
-        IdGenerator idGenerator = new SequentialIdGenerator("ACC");
-
-        AccountService accountService = new AccountService(accountRepository, idGenerator);
+        AccountService accountService = new AccountService(accountRepository, accountIdGenerator);
+        TransactionService transactionService = new TransactionService(accountRepository, transactionRepository, transactionIdGenerator, Clock.systemDefaultZone());
 
         Scanner scanner = new Scanner(System.in);
 
-        ConsoleMenu menu = new ConsoleMenu(accountService, scanner, System.out);
+        ConsoleMenu menu = new ConsoleMenu(accountService, transactionService, scanner, System.out);
 
         menu.run();
 

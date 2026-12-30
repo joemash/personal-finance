@@ -27,13 +27,7 @@ import com.finance.util.IdGenerator;
 import com.finance.util.SequentialIdGenerator;
 
 
-
-
-
-
-
 class TransactionServiceTest {
-    // ___ 8: setup with in-memory repositories, a "TXN" generator and a fixed clock
     private static final LocalDateTime EXPECTED_DATE =
             LocalDateTime.of(2026, 1, 15, 10, 0);
 
@@ -247,6 +241,5 @@ class TransactionServiceTest {
         assertEquals(originalBalance, source.getBalance());
         assertTrue(transactionRepository.findAll().isEmpty());
     }
-
 
 }
